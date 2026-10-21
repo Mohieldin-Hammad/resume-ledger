@@ -1,0 +1,24 @@
+# Personal data: your ledger belongs in a private place, never in this repo.
+# These patterns only match at the repo root, so examples/ and the skill templates stay tracked.
+/ledger/
+/applications/
+/projects/
+/profile.md
+/rules.md
+/config.yaml
+.env
+
+# LaTeX and build_check.sh outputs (e.g. from building examples/demo-resume.tex)
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.pdf
+examples/*.txt
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/

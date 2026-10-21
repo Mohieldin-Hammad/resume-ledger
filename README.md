@@ -1,0 +1,75 @@
+# resume-ledger
+
+Two [Claude Code](https://claude.com/claude-code) skills that keep your resume up to date **as you work**, instead of in a panic before you apply.
+
+- **`log-work`**: when you finish a feature, it reads your new commits, asks you up to 3 quick questions about why the work mattered, and saves a verified entry to your **works ledger**. Each entry holds the problem, what you did, the result and its source, the evidence (commit hashes) and ready-to-use XYZ bullets.
+- **`tailor-resume`**: give it a job description. It picks the best-matching entries from your ledger and builds a **one-page, ATS-friendly resume** (LaTeX → PDF, page count and text extraction checked), plus a **match report** of covered requirements, gaps and interview prep.
+
+No rescanning old repos, no rewriting the same bullets every time, and no made-up numbers.
+
+```
+finish a feature ──/log-work──▶  ledger/projects/*.md  ──/tailor-resume <job description>──▶  resume.pdf + match-report.md
+```
+
+## Why
+
+Good bullets follow Google's XYZ formula: *accomplished [X] as measured by [Y], by doing [Z]*. The Y and the "why" are the parts you forget months later, and commits never record them. `log-work` captures them while they're fresh. It also refuses to invent metrics, because every number on a resume is an interview question.
+
+## Install
+
+```bash
+git clone <this repo> ~/resume-ledger
+mkdir -p ~/.claude/skills
+ln -s ~/resume-ledger/skills/log-work ~/.claude/skills/log-work
+ln -s ~/resume-ledger/skills/tailor-resume ~/.claude/skills/tailor-resume
+```
+
+The scripts need `bash` and `git`. To build PDFs you also need `pdflatex`, `pdfinfo` and `pdftotext`. They come from TeX Live and poppler-utils, e.g. `sudo apt install texlive-latex-extra poppler-utils`, or MacTeX plus `brew install poppler`.
+
+## Quick start
+
+```text
+> /log-work init                        # creates your ledger + profile/rules files
+> /log-work import ~/old-resume.pdf     # optional: seed the ledger from your current resume
+... finish a feature in any repo ...
+> /log-work                             # capture it
+... later ...
+> /tailor-resume <paste a job description>
+```
+
+## Your data stays yours
+
+The skills contain **no personal data**. Everything about you lives in a ledger folder you choose:
+
+```
+<ledger>/
+  profile.md        name, contact, timeline, education, skills, git author emails
+  rules.md          your own rules: names that must never appear, confidential projects, wording to keep
+  projects/*.md     one file per project, entries newest first
+  applications/     generated resumes + match reports, one folder per application
+```
+
+The skills find it through `$RESUME_LEDGER_DIR`, or `~/.config/resume-ledger/config.yaml` (`ledger_dir: ...`). Keep the ledger in a private place (a private git repo is a good idea). **Never commit it to this repo.**
+
+`rules.md` is where your corrections live. If you tell the skill "never mention the client's name" or "that job was part-time", it offers to save the correction there, and both skills obey it from then on.
+
+## Repo layout
+
+```
+skills/log-work/        SKILL.md, references (entry format, bullet writing), init templates, scripts
+skills/tailor-resume/   SKILL.md, references (selection, ATS checklist), Jake's Resume template, build checker
+examples/demo-ledger/   a fictional persona (Alex Rivera) showing what a ledger looks like
+examples/demo-resume.tex a fictional resume for trying `import`
+```
+
+## Customize
+
+All settings live in the `Resume settings` part of `profile.md`:
+
+- **Paper:** `paper: letter` (US, Canada) or `paper: a4` (most other countries).
+- **Sections:** `section_names` sets which sections appear, in order. Add `Projects` to show personal, open-source or academic project files, or `Certifications` / `Awards` to show the profile's `Other sections`. To add a new kind of section to the template itself, see the "Adding a section" comment in `skills/tailor-resume/assets/jake-resume.tex`.
+- **Your own template:** set `template: /path/to/your.tex`. tailor-resume reuses its preamble and macros. The bundled default is Jake Gutierrez's "Jake's Resume" (MIT), tuned for clean ATS text extraction.
+
+## License
+
+MIT; see [LICENSE](LICENSE). The bundled resume template is adapted from Jake's Resume (MIT), which builds on sb2nov/resume.

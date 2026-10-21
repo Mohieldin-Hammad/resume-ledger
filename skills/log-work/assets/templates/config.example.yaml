@@ -1,0 +1,3 @@
+# resume-ledger config: lives at ${XDG_CONFIG_HOME:-~/.config}/resume-ledger/config.yaml
+# The RESUME_LEDGER_DIR environment variable overrides this.
+ledger_dir: ~/resume/ledger
