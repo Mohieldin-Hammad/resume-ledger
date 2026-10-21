@@ -42,7 +42,7 @@ If the user's fit is weak (for example, the job requires far more years, or a co
   - For roles, use the profile's experience list in order, with each role's `note` line if present (`\resumeNote`).
   - Write every date as `Mon YYYY – Mon YYYY` or `Mon YYYY – Present`, converting from the profile's `YYYY-MM`.
   - Bullets: the chosen entries' text. You may tighten wording to fit the space, or swap the opening verb for another so verbs don't repeat, but keep every fact and every number exactly as the entry states it.
-  - **Projects** (only if listed in `section_names`): entries from `personal`, `open-source` or `academic` project files that no role lists, with `\resumeProjectHeading`.
+  - **Projects** (only if listed in `section_names`, or the user asks for it for this resume; then place it after Work Experience): entries from `personal`, `open-source` or `academic` project files that no role lists, with `\resumeProjectHeading`.
   - **Other sections** (Certifications, Awards, …): from the profile's `Other sections`, only if listed in `section_names`. The template's "Adding a section" comment shows the pattern.
 - **LaTeX:** escape special characters (see `references/ats-checklist.md`). Bold only the measured result.
 

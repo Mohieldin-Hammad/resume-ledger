@@ -73,6 +73,10 @@ All settings live in the `Resume settings` part of `profile.md`:
 
 - **Paper:** `paper: letter` (US, Canada) or `paper: a4` (most other countries).
 - **Sections:** `section_names` sets which sections appear, in order. Add `Projects` to show personal, open-source or academic project files, or `Certifications` / `Awards` to show the profile's `Other sections`. To add a new kind of section to the template itself, see the "Adding a section" comment in `skills/tailor-resume/assets/jake-resume.tex`.
+- **Side projects:** log them like any other work: run `/log-work` in the project's repo and choose `personal`, `open-source` or `academic` as the type. Don't add the project's slug to a role's `projects:` list in `profile.md`, or the resume presents it as work for that employer. Then choose when it appears:
+  - **On one resume:** ask when you build it, e.g. `/tailor-resume <job description> — include my <project> side project in a Projects section`.
+  - **On every resume:** add `Projects` to `section_names`. tailor-resume then shows a project when it covers a must-have the roles don't, and the match report names any it left out.
+  - If a project already appears elsewhere (say, a graduation project under Education), mention it or add a rule to `rules.md`, so it isn't shown twice.
 - **Your own template:** set `template: /path/to/your.tex`. tailor-resume reuses its preamble and macros. The bundled default is Jake Gutierrez's "Jake's Resume" (MIT), tuned for clean ATS text extraction.
 
 ## License
