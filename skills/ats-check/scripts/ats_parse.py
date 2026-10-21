@@ -68,7 +68,7 @@ SECTIONS = {
                "technologies", "tech stack", "tools", "skills and tools", "technical proficiencies",
                "areas of expertise", "expertise"],
     "projects": ["projects", "personal projects", "selected projects", "academic projects", "key projects",
-                 "side projects", "open source", "open source contributions"],
+                 "side projects", "open source", "open source projects", "open source contributions"],
     "certifications": ["certifications", "certificates", "licenses and certifications",
                        "certifications and licenses", "licenses", "courses", "training"],
     "awards": ["awards", "honors", "honors and awards", "awards and honors", "achievements", "accomplishments"],
@@ -94,6 +94,7 @@ DEGREES = [  # (level, rank, pattern), highest first
 ]
 DEGREE_RANK = {name: rank for name, rank, _ in DEGREES}
 BULLET = re.compile(r"^\s*[•●▪◦∙·\-–*]\s+")
+LABEL = re.compile(r"^\s*[^:()]{1,30}:\s+")  # "Backend: " or "Cloud, Data & DevOps: " in a skills line
 
 
 def norm(s):
@@ -359,6 +360,35 @@ def section_lines(lines, spans, name):
     return [(i, lines[i]) for sec, a, b in spans if sec == name for i in range(a, b)]
 
 
+def range_in_sentence(line, m):
+    """True when a date range sits inside a sentence ("Part-time Jun 2025 – Feb 2026, alongside ...")."""
+    return line[m.end():].lstrip()[:1] in (",", ";", ".")
+
+
+def check_swallowed_roles(lines, spans):
+    """Warn when a sub-heading inside Experience starts a new section that holds a dated line.
+
+    A sub-heading such as "Client Projects" inside a role is read as a new Projects section,
+    so a role listed after it is filed as a project and its dates never count as experience.
+    It is told apart from a real section by what follows it: bullets, not an entry's name line.
+    """
+    for (prev, _, _), (sec, a, b) in zip(spans, spans[1:]):
+        if prev != "experience" or sec in ("experience", "education") or a == 0:
+            continue
+        h = heading_of(lines[a - 1], a - 1)
+        first = next((l for l in lines[a:b] if l.strip()), "")
+        if not h or h[1] or not BULLET.match(first):
+            continue
+        for i in range(a, b):
+            m = RANGE.search(lines[i])
+            if m and not range_in_sentence(lines[i], m):
+                check("WARN", "section_swallows_role", f"\"{lines[a - 1].strip()}\" starts a {sec} section right "
+                      f"after Experience, and it holds a dated line (\"{lines[i].strip()[:60]}\"); if that is a job, "
+                      f"parsers file it under {sec} and its dates don't count as experience. Rename the heading "
+                      "so it doesn't end in a section word")
+                break
+
+
 def parse_date(s, is_end, today):
     t = s.strip().lower().rstrip(".")
     if t in ("present", "current", "now", "today", "ongoing"):
@@ -431,6 +461,10 @@ def find_positions(lines, spans, today):
         m = RANGE.search(line)
         if not m:
             continue
+        if range_in_sentence(line, m):
+            check("WARN", "date_range_in_text", f"\"{line.strip()[:70]}\" has a date range inside a sentence; "
+                  "some parsers read it as another position. Write it without a range, e.g. \"until Feb 2026\"")
+            continue
         nearby = " ".join(l for _, l in exp[max(0, k - 1):k + 1]).lower()
         if fallback and any(re.search(rx, nearby) for _, _, rx in DEGREES):
             continue
@@ -494,14 +528,37 @@ def find_education(lines, spans):
     return best, found
 
 
+def split_outside_parens(s, seps=",|;•·"):
+    """Split on separators outside brackets, so "LLM Agents (LangGraph, LangChain)" stays one item."""
+    parts, cur, depth = [], "", 0
+    for c in s:
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth = max(0, depth - 1)
+        if c in seps and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += c
+    return parts + [cur]
+
+
 def find_skills(lines, spans):
-    items = []
+    rows = []  # logical lines: a list that wraps onto the next line is joined back together
     for _, line in section_lines(lines, spans, "skills"):
-        line = BULLET.sub("", line)
-        if ":" in line:
-            line = line.split(":", 1)[1]
-        for part in re.split(r"[,|;•·]", line):
-            part = part.strip(" .")
+        new_row = BULLET.match(line) or LABEL.match(line)
+        line = BULLET.sub("", line).strip()
+        if not line:
+            continue
+        if rows and not new_row and re.search(r"[,|;]", rows[-1]):
+            rows[-1] += " " + line
+        else:
+            rows.append(line)
+    items = []
+    for row in rows:
+        for part in split_outside_parens(LABEL.sub("", row)):
+            part = LABEL.sub("", part).strip(" .")
             if part and len(part) <= 40 and part.lower() not in (i.lower() for i in items):
                 items.append(part)
     return items
@@ -596,10 +653,6 @@ def main():
     else:
         sys.exit(f"UNSUPPORTED: {ext or 'no extension'}; export the resume as PDF or DOCX first")
 
-    base = os.path.basename(path).lower()
-    if re.fullmatch(r"(resume|cv|main|untitled|document|my[ _-]?(resume|cv))(\s*\(\d+\))?\.\w+", base):
-        check("INFO", "generic_filename", f"\"{os.path.basename(path)}\" looks like every other upload; "
-              "use Firstname_Lastname_Role_Resume" + ext)
     size_kb = os.path.getsize(path) // 1024
     if size_kb > 2048:
         check("WARN", "large_file", f"{size_kb} KB; many portals cap uploads at 2-5 MB")
@@ -616,6 +669,14 @@ def main():
             check("WARN", f"no_{core}_section", f"no {core.title()} heading recognized; that content won't be "
                   "filed in the right profile fields")
     contact = find_contact(lines, spans)
+    check_swallowed_roles(lines, spans)
+    # A file named "main_v3.pdf" or "resume.pdf" doesn't say whose it is among dozens of downloads
+    stem = norm(os.path.splitext(os.path.basename(path))[0])
+    name_parts = [w for w in norm(contact.get("name", "")).split() if len(w) >= 3]
+    if (re.fullmatch(r"(resume|cv|main|untitled|document|my[ _-]?(resume|cv))(\s*\(\d+\))?", stem)
+            or (name_parts and not any(w in stem for w in name_parts))):
+        check("INFO", "generic_filename", f"\"{os.path.basename(path)}\" doesn't say whose resume it is; "
+              "use Firstname_Lastname_Role_Resume" + ext)
     positions = find_positions(lines, spans, today)
     total_months, gaps = experience_summary(positions)
     if alt:  # re-parse with parser B; keep only its disagreements about positions

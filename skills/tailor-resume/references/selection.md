@@ -39,7 +39,7 @@ Give rough points. The reasoning matters more than the arithmetic.
 - Order bullets within a role or group by score, with the strongest first.
 - Prefer `bullet` (the full XYZ version). Fall back to `bullet_short` when space is tight.
 - No more than two bullets on the page should open with the same verb. Swap in another strong verb when the fact stays the same.
-- **Projects** (if `section_names` includes it): use entries from `personal`, `open-source` or `academic` project files that no role lists. They matter most for early-career profiles; for experienced ones, include them only when they cover a must-have the roles don't.
+- **Projects** (if `section_names` includes it): use entries from `personal`, `open-source` or `academic` project files that no role lists. They matter most for early-career profiles; for experienced ones, include them only when they cover a must-have the roles don't. If `section_names` has no Projects but such an entry would cover a must-have, say so under "Gaps worth closing" in the match report, with the one-line `section_names` change.
 - The **Summary** names the target title (only if it's honest for the person), the strongest proof in 2–3 lines, and up to 3 must-have keywords the selected bullets back up. No buzzwords ("passionate", "results-driven").
 - Reorder the **Skills** lines so the job's family comes first. Inside each line, put the job-description keywords the person has first.
   - Remove skills that are unrelated to this job only if space is needed.

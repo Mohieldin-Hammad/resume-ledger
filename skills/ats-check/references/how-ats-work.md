@@ -27,9 +27,10 @@ Use this to explain findings. Keep claims at this level of confidence: vendors d
 | `tables`, `text_boxes` | DOCX tables and text boxes are read out of order or skipped | Plain paragraphs; tabs for right-aligned dates |
 | `contact_in_header`, `header_text`, `repeated_line` | Many parsers ignore headers and footers | Contact details in the body, at the top |
 | `unrecognized_heading`, `nonstandard_heading`, `no_*_section`, `education_unsectioned` | Creative headings ("Where I've Been") aren't recognized, so the content lands in the wrong field | Summary, Experience, Education, Skills, Projects, Certifications |
+| `section_swallows_role` | A sub-heading inside a role ("Client Projects") is read as a new section, so the roles listed after it are filed there and drop out of experience | Sub-headings that don't end in a section word ("Client Engagements") |
 | `letter_spaced`, `merged_words` | "S K I L L S" or words run together match neither a heading nor a keyword | Normal letter spacing and real spaces |
 | `hyphenated_breaks` | "statis-tics" split across lines fails a literal search | Turn hyphenation off |
-| `no_dates`, `year_only_dates`, `mixed_date_formats`, `date_order` | Years of experience come out wrong or empty | "Mon YYYY – Mon YYYY" or "– Present", the same everywhere |
+| `no_dates`, `year_only_dates`, `mixed_date_formats`, `date_order`, `date_range_in_text` | Years of experience come out wrong or empty | "Mon YYYY – Mon YYYY" or "– Present", the same everywhere; no ranges inside sentences ("until Feb 2026") |
 | `no_name`, `no_email`, `no_phone`, `*_not_at_top` | Blank contact fields in the profile | Name on the first line; email and phone right below |
 | `encrypted`, `large_file`, `generic_filename`, `no_title_metadata`, `images` | Upload and display problems | Unencrypted, under 2 MB, `Firstname_Lastname_Role_Resume.pdf`, a title set |
 | `skills_only` | A must-have appears only in the skills list | Show it in a dated bullet, if the user really used it |

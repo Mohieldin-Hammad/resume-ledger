@@ -36,7 +36,8 @@ The ledger file layout is in `references/entry-format.md`.
 3. Write `${XDG_CONFIG_HOME:-~/.config}/resume-ledger/config.yaml` from `assets/templates/config.example.yaml`, with `ledger_dir: <path>`. Tell the user they can use `RESUME_LEDGER_DIR` instead.
 4. Prefill `profile.md` with what you can detect, and show it for confirmation:
    - author emails from `git config user.email` (and the global one);
-   - name from `git config user.name`.
+   - name from `git config user.name`, only if it looks like a full name, not a handle such as `jdoe` or `Jane-Doe`.
+   If the user will import a resume next, leave the identity fields for import to fill: values you prefilled in this init don't count as "filled by the user".
 5. Offer **import**, if the user has an existing resume, so the ledger doesn't start empty.
 
 ## Mode: capture (default)
