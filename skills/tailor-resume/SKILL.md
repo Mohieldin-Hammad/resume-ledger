@@ -83,7 +83,7 @@ Write `<app-dir>/match-report.md`:
 ```
 
 ### 6. Report back
-Give the paths to the named PDF and `match-report.md`, the fit summary, and the top 2–3 gaps, in a few lines. Offer to adjust the emphasis (for example, more backend, fewer AI bullets) and rebuild.
+Give the paths to the named PDF and `match-report.md`, the fit summary, and the top 2–3 gaps, in a few lines. Offer to adjust the emphasis (for example, more backend, fewer AI bullets) and rebuild. If the ats-check skill is installed, offer to run it on the PDF with this job description for a full ATS simulation.
 
 ## Principles
 

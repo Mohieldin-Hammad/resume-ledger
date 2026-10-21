@@ -1,14 +1,16 @@
 # resume-ledger
 
-Two [Claude Code](https://claude.com/claude-code) skills that keep your resume up to date **as you work**, instead of in a panic before you apply.
+Three [Claude Code](https://claude.com/claude-code) skills that keep your resume up to date **as you work**, instead of in a panic before you apply, and show you how an ATS will read it.
 
 - **`log-work`**: when you finish a feature, it reads your new commits, asks you up to 3 quick questions about why the work mattered, and saves a verified entry to your **works ledger**. Each entry holds the problem, what you did, the result and its source, the evidence (commit hashes) and ready-to-use XYZ bullets.
 - **`tailor-resume`**: give it a job description. It picks the best-matching entries from your ledger and builds a **one-page, ATS-friendly resume** (LaTeX → PDF, page count and text extraction checked), plus a **match report** of covered requirements, gaps and interview prep.
+- **`ats-check`**: give it any resume (PDF, DOCX or text) and, optionally, a job description. It reads the file the way an applicant tracking system does: extracts the text, parses contact details, positions, dates, education and skills, flags what breaks parsing, scores keyword and knockout matches, and writes a report of what to fix first. Works without a ledger.
 
 No rescanning old repos, no rewriting the same bullets every time, and no made-up numbers.
 
 ```
 finish a feature ──/log-work──▶  ledger/projects/*.md  ──/tailor-resume <job description>──▶  resume.pdf + match-report.md
+                                                                          any resume ──/ats-check──▶  ats-report.md
 ```
 
 ## Why
@@ -22,9 +24,10 @@ git clone <this repo> ~/resume-ledger
 mkdir -p ~/.claude/skills
 ln -s ~/resume-ledger/skills/log-work ~/.claude/skills/log-work
 ln -s ~/resume-ledger/skills/tailor-resume ~/.claude/skills/tailor-resume
+ln -s ~/resume-ledger/skills/ats-check ~/.claude/skills/ats-check
 ```
 
-The scripts need `bash` and `git`. To build PDFs you also need `pdflatex`, `pdfinfo` and `pdftotext`. They come from TeX Live and poppler-utils, e.g. `sudo apt install texlive-latex-extra poppler-utils`, or MacTeX plus `brew install poppler`.
+The scripts need `bash`, `git` and Python 3 (standard library only). To build PDFs you also need `pdflatex`, `pdfinfo` and `pdftotext`. They come from TeX Live and poppler-utils, e.g. `sudo apt install texlive-latex-extra poppler-utils`, or MacTeX plus `brew install poppler`.
 
 ## Quick start
 
@@ -35,6 +38,7 @@ The scripts need `bash` and `git`. To build PDFs you also need `pdflatex`, `pdfi
 > /log-work                             # capture it
 ... later ...
 > /tailor-resume <paste a job description>
+> /ats-check ~/Downloads/My_Resume.pdf <paste a job description>   # works on any resume
 ```
 
 ## Your data stays yours
@@ -58,6 +62,7 @@ The skills find it through `$RESUME_LEDGER_DIR`, or `~/.config/resume-ledger/con
 ```
 skills/log-work/        SKILL.md, references (entry format, bullet writing), init templates, scripts
 skills/tailor-resume/   SKILL.md, references (selection, ATS checklist), Jake's Resume template, build checker
+skills/ats-check/       SKILL.md, references (how ATS work, scoring), ATS parser simulation
 examples/demo-ledger/   a fictional persona (Alex Rivera) showing what a ledger looks like
 examples/demo-resume.tex a fictional resume for trying `import`
 ```

@@ -18,6 +18,8 @@
 *.pdf
 examples/*.txt
 
+__pycache__/
+
 # OS and editors
 .DS_Store
 .vscode/
